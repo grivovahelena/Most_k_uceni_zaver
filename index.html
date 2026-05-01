@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="cs" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Most k učení - Interaktivní zpráva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .diamond-shape {
+            width: 40px;
+            height: 40px;
+            transform: rotate(45deg);
+            display: inline-block;
+        }
+        .diamond-inner {
+            transform: rotate(-45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+        .tab-btn.active {
+            background-color: #0d9488;
+            color: white;
+            border-color: #0d9488;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans leading-relaxed antialiased">
+
+<!-- Chosen Palette: Warm Neutrals (Stone/Slate) with Soft Teal (0d9488) and Rose (e11d48) accents -->
+<!-- Application Structure Plan: The SPA uses a dashboard-like linear narrative layout with a sticky sidebar for navigation. It guides the user from the problem statement, through target audiences, key research insights, the Double Diamond process, to ethical considerations. This structure is chosen to unfold the project's story logically—understanding the 'why' before the 'how' and the 'what'. Interactivity (tabs, accordions, charts) is used to prevent cognitive overload, mirroring the core philosophy of the "Most k učení" project itself. -->
+<!-- Visualization & Content Choices: 
+1. Goal: Compare manual vs AI time -> Viz: Bar Chart (Chart.js) -> Interaction: Hover tooltips -> Justification: Stark visual contrast of the core problem (time).
+2. Goal: Organize Double Diamond phases -> Viz: Interactive Tabs -> Interaction: Click to switch content -> Justification: Keeps the UI clean while allowing deep dives into each project phase.
+3. Goal: Inform about Key Findings -> Viz: Accordion List -> Interaction: Click to expand details -> Justification: Manages information density, allowing users to explore insights at their own pace.
+Method: HTML/CSS/Tailwind, Vanilla JS, Chart.js. Confirming NO SVG/Mermaid. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<div class="flex flex-col md:flex-row min-h-screen">
+
+    <nav class="md:w-64 bg-stone-900 text-stone-200 flex-shrink-0 md:sticky md:top-0 md:h-screen overflow-y-auto z-20 shadow-xl">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold text-teal-400 mb-2 tracking-tight">Most k učení</h1>
+            <p class="text-sm text-stone-400 mb-8">Interaktivní projektová zpráva</p>
+            <ul class="space-y-2">
+                <li><a href="#uvod" class="block py-2 px-4 rounded hover:bg-stone-800 hover:text-teal-300 transition-colors">📌 Úvod a Problém</a></li>
+                <li><a href="#cilova-skupina" class="block py-2 px-4 rounded hover:bg-stone-800 hover:text-teal-300 transition-colors">🎯 Cílová skupina</a></li>
+                <li><a href="#vyzkum" class="block py-2 px-4 rounded hover:bg-stone-800 hover:text-teal-300 transition-colors">🔍 Výzkum a Zjištění</a></li>
+                <li><a href="#proces" class="block py-2 px-4 rounded hover:bg-stone-800 hover:text-teal-300 transition-colors">💎 Proces (Double Diamond)</a></li>
+                <li><a href="#role-ai" class="block py-2 px-4 rounded hover:bg-stone-800 hover:text-teal-300 transition-colors">🤖 Role AI a Etika</a></li>
+                <li><a href="#zaver" class="block py-2 px-4 rounded hover:bg-stone-800 hover:text-teal-300 transition-colors">📈 Přínosy a Závěr</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 w-full max-w-5xl mx-auto px-6 py-8 md:px-12 md:py-12">
+
+        <section id="uvod" class="mb-16 scroll-mt-12">
+            <div class="bg-teal-700 text-white p-8 rounded-2xl shadow-lg mb-8 bg-gradient-to-br from-teal-800 to-teal-600">
+                <h2 class="text-3xl md:text-4xl font-extrabold mb-4">Digitální AI pomocník pro inkluzivní vzdělávání</h2>
+                <p class="text-lg md:text-xl opacity-90 max-w-3xl">Tento dashboard interaktivně shrnuje projekt "Most k učení". Představuje cestu od identifikace kritického nedostatku času pedagogů až po návrh funkčního prototypu AI asistenta, který transformuje běžné učivo pro žáky se specifickými poruchami učení (SPU).</p>
+            </div>
+
+            <h3 class="text-2xl font-bold text-stone-800 mb-4 border-b-2 border-teal-500 pb-2 inline-block">Jádro problému: Časová past</h3>
+            <p class="mb-6 text-lg text-stone-600">V této sekci vizualizujeme hlavní bariéru inkluzivního vzdělávání zjištěnou v reportu. Úprava pracovních listů (odstranění šumu, rozfázování) trvá příliš dlouho, což vede k frustraci pedagogů i žáků. Následující graf porovnává časovou náročnost obou přístupů.</p>
+            
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                <div class="chart-container">
+                    <canvas id="timeComparisonChart"></canvas>
+                </div>
+                <p class="text-sm text-center text-stone-500 mt-4">Data z uživatelského výzkumu: Porovnání odhadované doby přípravy 1 pracovního listu.</p>
+            </div>
+        </section>
+
+        <section id="cilova-skupina" class="mb-16 scroll-mt-12">
+            <h3 class="text-2xl font-bold text-stone-800 mb-4 border-b-2 border-teal-500 pb-2 inline-block">Pro koho je projekt určen?</h3>
+            <p class="mb-6 text-lg text-stone-600">Tato sekce mapuje klíčové aktéry projektu. Zpráva jasně definuje, že asistent slouží primárně dospělým profesionálům, kteří následně zprostředkovávají upravený obsah žákům. Projekt striktně odmítá diagnostiku a přímou interakci AI s dětmi.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-panel p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-shadow bg-white">
+                    <div class="text-4xl mb-4">👩‍🏫</div>
+                    <h4 class="text-xl font-bold text-teal-800 mb-2">Primární uživatelé</h4>
+                    <p class="text-stone-700"><strong>Učitelé 1. stupně ZŠ a asistenti pedagoga.</strong> Lidé v přímém kontaktu se žákem, kteří potřebují reagovat rychle, často přímo během vyučovací hodiny. Nástroj jim poskytuje metodickou jistotu a okamžitou podporu (tzv. "tahák do ruky").</p>
+                </div>
+                <div class="glass-panel p-6 rounded-xl border border-stone-200 shadow-sm hover:shadow-md transition-shadow bg-white">
+                    <div class="text-4xl mb-4">🧒</div>
+                    <h4 class="text-xl font-bold text-rose-700 mb-2">Nepřímí uživatelé</h4>
+                    <p class="text-stone-700"><strong>Žáci mladšího školního věku (6–11 let).</strong> Děti, které potřebují větší míru podpory (dyslexie, dysgrafie, ADHD, oslabená pracovní paměť). Nástroj pomáhá i dětem bez oficiální diagnózy, které se aktuálně ztrácejí ve složitém zadání.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="vyzkum" class="mb-16 scroll-mt-12">
+            <h3 class="text-2xl font-bold text-stone-800 mb-4 border-b-2 border-teal-500 pb-2 inline-block">Hlavní zjištění z výzkumu a testování</h3>
+            <p class="mb-6 text-lg text-stone-600">Zde předkládáme interaktivní přehled nejdůležitějších poznatků z rešerše, hloubkových rozhovorů a testování prototypu experty. Kliknutím na jednotlivá zjištění odhalíte detailní kontext ze zdrojové zprávy.</p>
+
+            <div class="space-y-4" id="findings-container">
+            </div>
+        </section>
+
+        <section id="proces" class="mb-16 scroll-mt-12">
+            <h3 class="text-2xl font-bold text-stone-800 mb-4 border-b-2 border-teal-500 pb-2 inline-block">Průchod projektem: Double Diamond</h3>
+            <p class="mb-6 text-lg text-stone-600">Tato sekce ilustruje metodiku vývoje prototypu. Přepínejte mezi fázemi modelu Double Diamond a prozkoumejte, jak se projekt vyvíjel od mapování problému až po dodání iterovaného řešení.</p>
+
+            <div class="flex flex-wrap gap-2 mb-6 border-b border-stone-300 pb-4">
+                <button class="tab-btn active px-5 py-2 rounded-full font-semibold border-2 border-stone-300 text-stone-600 hover:border-teal-500 transition-all" data-target="discover">1. Discover</button>
+                <button class="tab-btn px-5 py-2 rounded-full font-semibold border-2 border-stone-300 text-stone-600 hover:border-teal-500 transition-all" data-target="define">2. Define</button>
+                <button class="tab-btn px-5 py-2 rounded-full font-semibold border-2 border-stone-300 text-stone-600 hover:border-teal-500 transition-all" data-target="develop">3. Develop</button>
+                <button class="tab-btn px-5 py-2 rounded-full font-semibold border-2 border-stone-300 text-stone-600 hover:border-teal-500 transition-all" data-target="deliver">4. Deliver</button>
+            </div>
+
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-stone-200 min-h-[250px]">
+                <div id="discover" class="tab-content block">
+                    <h4 class="text-2xl font-bold text-teal-700 mb-3 flex items-center gap-2"><span class="diamond-shape bg-teal-100 border-2 border-teal-500"><span class="diamond-inner text-lg">🔍</span></span> Objevování problému</h4>
+                    <p class="text-stone-700 leading-relaxed mb-4">V úvodní fázi jsme se zaměřili na mapování problémového prostoru. Vytvořili jsme mapu stakeholderů, která ukázala, že problém se netýká jen učitele a žáka, ale celého ekosystému. AI rešerše odhalila existující zahraniční řešení, ale potvrdila mezeru v nástrojích ušitých na míru českému kurikulu a asistentům pedagoga.</p>
+                    <div class="bg-rose-50 p-4 rounded-lg border border-rose-100 text-rose-800 text-sm">
+                        <strong>Klíčový moment:</strong> Etické zarámování (Tarot Cards of Tech) včas upozornilo na riziko ztráty důvěry při generování chyb a opomíjenou roli asistenta.
+                    </div>
+                </div>
+                <div id="define" class="tab-content hidden">
+                    <h4 class="text-2xl font-bold text-teal-700 mb-3 flex items-center gap-2"><span class="diamond-shape bg-teal-100 border-2 border-teal-500"><span class="diamond-inner text-lg">🎯</span></span> Definování řešení</h4>
+                    <p class="text-stone-700 leading-relaxed mb-4">Fáze definování přinesla insighty z hloubkových rozhovorů. Zjistili jsme, že pedagogové nepotřebují "další složitou aplikaci", ale bleskový nástroj do ruky. Analýza vedla k vytvoření empathy mapy (frustrace z časového tlaku vs. uspokojení ze samostatnosti žáka).</p>
+                    <div class="bg-teal-50 p-4 rounded-lg border border-teal-100 text-teal-900 text-sm">
+                        <strong>HMW otázka:</strong> Jak bychom mohli zkrátit čas na úpravu listu z 30 minut na několik sekund a zároveň zachovat vzdělávací cíl?
+                    </div>
+                </div>
+                <div id="develop" class="tab-content hidden">
+                    <h4 class="text-2xl font-bold text-teal-700 mb-3 flex items-center gap-2"><span class="diamond-shape bg-teal-100 border-2 border-teal-500"><span class="diamond-inner text-lg">💡</span></span> Vývoj a Prototypování</h4>
+                    <p class="text-stone-700 leading-relaxed mb-4">Při ideaci jsme využili brainwriting a SCAMPER. Jako nejslibnější byl vybrán "Motivační vzdělávací balíček". Kombinuje mobilní focení (OCR) s metodickým generováním cílů podle Bloomovy taxonomie.</p>
+                    <div class="bg-stone-100 p-4 rounded-lg border border-stone-200 text-stone-800 text-sm">
+                        <strong>Prototyp:</strong> Vytvořili jsme prostředí v Custom GPT s robustním systémovým promptem (v6.0), integrujícím pravidla speciální pedagogiky (krátké věty, bezpatková písma, vizuální kotvy).
+                    </div>
+                </div>
+                <div id="deliver" class="tab-content hidden">
+                    <h4 class="text-2xl font-bold text-teal-700 mb-3 flex items-center gap-2"><span class="diamond-shape bg-teal-100 border-2 border-teal-500"><span class="diamond-inner text-lg">🚀</span></span> Dodání a Iterace</h4>
+                    <p class="text-stone-700 leading-relaxed mb-4">Testování s 5 experty odhalilo potřebu ještě rychlejšího režimu pro krizové situace. Prototyp byl iterován na verzi v7.2 s "Přepínačem režimů" a ochranou dysgrafiků (zákaz dlouhých psaných odpovědí).</p>
+                    <div class="bg-teal-50 p-4 rounded-lg border border-teal-100 text-teal-900 text-sm">
+                        <strong>Storytelling:</strong> Vytvořili jsme promo video a etický canvas pojmenovávající mantinely bezpečného používání AI ve škole.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="role-ai" class="mb-16 scroll-mt-12">
+            <h3 class="text-2xl font-bold text-stone-800 mb-4 border-b-2 border-teal-500 pb-2 inline-block">Role AI a Etické hranice</h3>
+            <p class="mb-6 text-lg text-stone-600">Tento blok analyzuje dvojí roli umělé inteligence ve zprávě: AI jako metodický asistent ve vyvinutém prototypu a AI jako spolutvůrce samotného projektu. Zdůrazňuje kritické etické mantinely chránící pedagogy a žáky.</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="text-xl font-bold text-stone-800 mb-4 flex items-center gap-2">🛠️ AI jako spolutvůrce</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3 bg-white p-3 rounded shadow-sm">
+                            <span class="text-teal-600 mt-1">✓</span>
+                            <span class="text-sm"><strong>Rešerše:</strong> Perplexity a Gemini zmapovaly trh a metodické rámce (UNESCO, EU AI Act).</span>
+                        </li>
+                        <li class="flex items-start gap-3 bg-white p-3 rounded shadow-sm">
+                            <span class="text-teal-600 mt-1">✓</span>
+                            <span class="text-sm"><strong>Analýza:</strong> NotebookLM analyzoval přepisy rozhovorů a hledal vzorce.</span>
+                        </li>
+                        <li class="flex items-start gap-3 bg-white p-3 rounded shadow-sm">
+                            <span class="text-teal-600 mt-1">✓</span>
+                            <span class="text-sm"><strong>Iterace:</strong> System prompt laděn přes specializované asistenty (AIda, MUDr. Prompt).</span>
+                        </li>
+                        <li class="flex items-start gap-3 bg-rose-50 p-3 rounded border border-rose-100">
+                            <span class="text-rose-600 mt-1">⚠</span>
+                            <span class="text-sm text-rose-900"><strong>Hlídané limity:</strong> Riziko halucinací (faktické chyby), obecnost výstupů pro starší žáky a neschopnost AI zaručit správnou PDF typografii.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xl font-bold text-stone-800 mb-4 flex items-center gap-2">🛡️ Etické pilíře řešení</h4>
+                    <div class="bg-stone-900 text-stone-200 p-6 rounded-xl shadow-lg h-full">
+                        <ol class="space-y-4 list-decimal list-inside">
+                            <li class="text-sm"><strong class="text-teal-400">Lidské rozhodování:</strong> AI pouze navrhuje. Učitel jako odborník finálně rozhoduje a nese pedagogickou odpovědnost.</li>
+                            <li class="text-sm"><strong class="text-teal-400">Ochrana soukromí:</strong> Striktní zákaz vkládání jmen a diagnóz. Prototyp obsahuje integrovanou automatickou anonymizaci (GDPR ochrana).</li>
+                            <li class="text-sm"><strong class="text-teal-400">Nediagnostický přístup:</strong> Nástroj nepíše diagnózy, řeší výhradně pedagogické projevy žáka v daném momentu.</li>
+                            <li class="text-sm"><strong class="text-teal-400">Metodická integrita:</strong> AI nesmí snižovat vzdělávací laťku pod úroveň RVP, pouze zpřístupňuje a usnadňuje cestu k jejímu dosažení.</li>
+                            <li class="text-sm"><strong class="text-teal-400">Transparentnost:</strong> Učitel musí být informován, že výstup je generován AI a absolutně vyžaduje faktickou kontrolu.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="zaver" class="mb-12 scroll-mt-12">
+            <h3 class="text-2xl font-bold text-stone-800 mb-4 border-b-2 border-teal-500 pb-2 inline-block">Přínosy a Další kroky</h3>
+            <p class="mb-6 text-lg text-stone-600">Závěrečná sekce syntetizuje celkový dopad projektu na vzdělávací ekosystém a definuje realistický plán pro budoucí rozvoj a integraci nástroje do reálného školního provozu.</p>
+
+            <div class="bg-teal-50 border-l-4 border-teal-500 p-6 rounded-r-xl mb-8">
+                <p class="text-lg text-teal-900 font-medium mb-4">Projekt ukázal, že umělá inteligence může být v inkluzivním vzdělávání mocným spojencem, pokud ji vedeme s metodickou pokorou a etickou obezřetností. Náš prototyp není revolucí nahrazující pedagogy, ale praktickým mostem překonávajícím propast mezi nedostatkem času a potřebami dětí.</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                    <div class="text-center p-3 bg-white rounded shadow-sm">
+                        <div class="text-2xl mb-1">⏱️</div>
+                        <div class="text-xs font-bold text-stone-500 uppercase">Učitelé</div>
+                        <div class="text-sm font-semibold text-teal-700">Dramatická úspora času</div>
+                    </div>
+                    <div class="text-center p-3 bg-white rounded shadow-sm">
+                        <div class="text-2xl mb-1">📝</div>
+                        <div class="text-xs font-bold text-stone-500 uppercase">Asistenti</div>
+                        <div class="text-sm font-semibold text-teal-700">Metodický tahák do ruky</div>
+                    </div>
+                    <div class="text-center p-3 bg-white rounded shadow-sm">
+                        <div class="text-2xl mb-1">🎯</div>
+                        <div class="text-xs font-bold text-stone-500 uppercase">Žáci</div>
+                        <div class="text-sm font-semibold text-teal-700">Snížení úzkosti ze selhání</div>
+                    </div>
+                    <div class="text-center p-3 bg-white rounded shadow-sm">
+                        <div class="text-2xl mb-1">🏫</div>
+                        <div class="text-xs font-bold text-stone-500 uppercase">Školy</div>
+                        <div class="text-sm font-semibold text-teal-700">Skutečná, ne papírová inkluze</div>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="font-bold text-stone-800 mb-3">Roadmapa: Co dál?</h4>
+            <div class="flex flex-wrap gap-3">
+                <span class="bg-stone-200 text-stone-700 px-3 py-1 rounded-full text-sm">1. Pilotáž v reálném provozu třídy</span>
+                <span class="bg-stone-200 text-stone-700 px-3 py-1 rounded-full text-sm">2. Vytvoření knihovny metodických blueprintů</span>
+                <span class="bg-stone-200 text-stone-700 px-3 py-1 rounded-full text-sm">3. Testování OCR na horších kopiích</span>
+                <span class="bg-stone-200 text-stone-700 px-3 py-1 rounded-full text-sm">4. Videomanuál pro bezpečné používání</span>
+                <span class="bg-stone-200 text-stone-700 px-3 py-1 rounded-full text-sm">5. Propojení s formátovací šablonou Word</span>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    // --- Data Storage ---
+    const chartData = {
+        labels: ['Běžná praxe (ruční úprava)', 'Most k učení (AI asistent)'],
+        timeInMinutes: [25, 1], // Represents average 20-30 mins vs units of seconds/minutes
+        colors: ['rgba(225, 29, 72, 0.7)', 'rgba(13, 148, 136, 0.7)'],
+        borders: ['rgba(225, 29, 72, 1)', 'rgba(13, 148, 136, 1)']
+    };
+
+    const findingsData = [
+        { title: "Čas je absolutní bariéra", source: "Výzkum", type: "rose", text: "Potvrdilo se, že časová náročnost ruční úpravy materiálů je hlavním důvodem, proč se inkluze v praxi často omezuje na pouhé škrtání v učebnicích." },
+        { title: "Potřeba 'lidské kontroly'", source: "Testování", type: "teal", text: "Učitelé mají strach z halucinací AI. Chtějí nástroj, který jim návrh předloží k revizi, nikoliv takový, který materiál rovnou vytiskne bez kontroly." },
+        { title: "Informační přehlcení v hodině", source: "Testování", type: "stone", text: "Komplexní metodické materiály jsou skvělé pro domácí přípravu, ale v hodině potřebuje asistent jen '2-3 nosné věty'. To vedlo k vytvoření bleskového režimu (Rychlá podpora)." },
+        { title: "Vizuální navigace je klíčem", source: "Rešerše/Interpretace", type: "teal", text: "Odstranění vizuálního šumu (např. dekorativních obrázků) uvolňuje kapacitu pracovní paměti žáka pro samotné učení a porozumění textu." },
+        { title: "Stigma 'zvláštní' pomůcky", source: "Hypotéza", type: "stone", text: "Existuje předpoklad, že pokud bude upravený materiál vizuálně atraktivní (např. v moderním stylu Pixar), žák se nebude cítit stigmatizován před spolužáky." },
+        { title: "GDPR jako strašák", source: "Výzkum", type: "rose", text: "Mezi pedagogy panuje silná, ale často nejasná obava z vkládání dat do AI. To vyžaduje jasné technické bariéry a zabudované anonymizační protokoly v návrhu aplikace." }
+    ];
+
+    // --- Core Interaction Handling ---
+    document.addEventListener('DOMContentLoaded', () => {
+        initChart();
+        renderFindings();
+        setupTabs();
+        setupScrollSpy();
+    });
+
+    function initChart() {
+        const ctx = document.getElementById('timeComparisonChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: chartData.labels,
+                datasets: [{
+                    label: 'Odhadovaný čas úpravy 1 listu (v minutách)',
+                    data: chartData.timeInMinutes,
+                    backgroundColor: chartData.colors,
+                    borderColor: chartData.borders,
+                    borderWidth: 2,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `Čas: ${context.parsed.y} min`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Minuty' },
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderFindings() {
+        const container = document.getElementById('findings-container');
+        findingsData.forEach((item, index) => {
+            // Determine badge color
+            let badgeClass = 'bg-stone-200 text-stone-700';
+            if (item.type === 'rose') badgeClass = 'bg-rose-100 text-rose-800';
+            if (item.type === 'teal') badgeClass = 'bg-teal-100 text-teal-800';
+
+            const findingHTML = `
+                <div class="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden transition-all duration-200">
+                    <button class="w-full text-left px-6 py-4 flex justify-between items-center focus:outline-none hover:bg-stone-50" onclick="toggleAccordion(${index})">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl font-bold text-stone-400">${index + 1}.</span>
+                            <span class="font-semibold text-stone-800 text-lg">${item.title}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="hidden sm:inline-block px-2 py-1 text-xs rounded-full font-medium ${badgeClass}">${item.source}</span>
+                            <span id="icon-${index}" class="text-stone-400 transform transition-transform duration-200">▼</span>
+                        </div>
+                    </button>
+                    <div id="content-${index}" class="hidden px-6 pb-5 pt-1 border-t border-stone-100">
+                        <p class="text-stone-600 mt-2">${item.text}</p>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += findingHTML;
+        });
+    }
+
+    // Expose toggle function globally for inline onclick
+    window.toggleAccordion = function(index) {
+        const content = document.getElementById(`content-${index}`);
+        const icon = document.getElementById(`icon-${index}`);
+        
+        if (content.classList.contains('hidden')) {
+            content.classList.remove('hidden');
+            icon.style.transform = 'rotate(180deg)';
+        } else {
+            content.classList.add('hidden');
+            icon.style.transform = 'rotate(0deg)';
+        }
+    };
+
+    function setupTabs() {
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active classes
+                tabBtns.forEach(b => {
+                    b.classList.remove('active');
+                    b.classList.replace('text-white', 'text-stone-600');
+                    b.classList.replace('bg-teal-600', 'bg-transparent');
+                });
+                tabContents.forEach(c => c.classList.add('hidden'));
+
+                // Add active class to clicked
+                btn.classList.add('active');
+                
+                // Show content
+                const targetId = btn.getAttribute('data-target');
+                document.getElementById(targetId).classList.remove('hidden');
+            });
+        });
+    }
+
+    function setupScrollSpy() {
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('nav ul li a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('bg-stone-800', 'text-teal-300');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('bg-stone-800', 'text-teal-300');
+                }
+            });
+        });
+    }
+</script>
+
+</body>
+</html>
+
